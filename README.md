@@ -23,6 +23,7 @@ Sur Mac ou Linux, la commande peut être `python3 pybank.py`. Le code PIN est **
 - Retrait avec le moins de billets possible, selon le stock
 - Historique et statistiques : total, plus gros dépôt, plus gros retrait, moyenne, 3 dernières opérations
 - Recherche d'un montant dans l'historique et historique trié
+- Affichage en couleurs avec cadres (mettre `COULEURS = False` en haut de `pybank.py` si le terminal ne gère pas les couleurs)
 - Saisies protégées : le programme ne plante pas si on tape du texte
 
 Les fonctions `sum()`, `max()`, `min()`, `sort()` et `sorted()` ne sont pas utilisées : leurs algorithmes sont écrits à la main.

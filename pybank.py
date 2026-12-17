@@ -5,6 +5,15 @@ ESSAIS_MAX = 3
 PLAFOND_RETRAIT = 500
 PLAFOND_DEPOT = 2000
 
+# Affichage : mettre COULEURS à False si le terminal affiche des signes comme "[92m"
+COULEURS = True
+LARGEUR = 44            # largeur intérieure des cadres
+ROUGE = "\033[91m"      # codes ANSI : le terminal change de couleur quand il les lit
+VERT = "\033[92m"
+BLEU = "\033[96m"
+GRAS = "\033[1m"
+NORMAL = "\033[0m"
+
 
 # --- Saisies ---
 
@@ -13,26 +22,26 @@ def verifier_pin(code_attendu):
     essais = 0
     code_ok = False
     while essais < ESSAIS_MAX and not code_ok:
-        saisie = input("Code PIN : ")
+        saisie = input("  Code PIN : ")
         essais = essais + 1
         if saisie == code_attendu:
             code_ok = True
         else:
             restants = ESSAIS_MAX - essais
             if restants > 1:
-                print(f"Code faux, {restants} essais restants")
+                afficher_erreur(f"Code faux, {restants} essais restants")
             elif restants == 1:
-                print("Code faux, 1 essai restant")
+                afficher_erreur("Code faux, 1 essai restant")
     return code_ok
 
 
 def saisir_montant():
     """Redemande tant que la saisie n'est pas un nombre, puis renvoie un int."""
-    saisie = input("Montant : ")
+    saisie = input("  Montant : ")
     # isascii() complète isdigit(), qui accepte aussi "²" (int("²") planterait)
     while not (saisie.isdigit() and saisie.isascii()):
-        print("Saisie invalide, tape un nombre entier")
-        saisie = input("Montant : ")
+        afficher_erreur("Saisie invalide, tape un nombre entier")
+        saisie = input("  Montant : ")
     return int(saisie)
 
 
@@ -41,9 +50,9 @@ def saisir_montant():
 def deposer(solde, montant):
     """Renvoie le nouveau solde, ou le solde inchangé si le dépôt est refusé."""
     if montant <= 0:
-        print("Erreur : montant invalide, il doit être positif")
+        afficher_erreur("Erreur : montant invalide, il doit être positif")
     elif montant > PLAFOND_DEPOT:
-        print(f"Erreur : plafond de dépôt dépassé ({PLAFOND_DEPOT} € maximum)")
+        afficher_erreur(f"Erreur : plafond de dépôt dépassé ({PLAFOND_DEPOT} € maximum)")
     else:
         solde = solde + montant
     return solde
@@ -52,13 +61,13 @@ def deposer(solde, montant):
 def retirer(solde, montant):
     """Renvoie le nouveau solde, ou le solde inchangé si le retrait est refusé."""
     if montant <= 0:
-        print("Erreur : montant invalide, il doit être positif")
+        afficher_erreur("Erreur : montant invalide, il doit être positif")
     elif montant % 10 != 0:
-        print("Erreur : le montant n'est pas un multiple de 10")
+        afficher_erreur("Erreur : le montant n'est pas un multiple de 10")
     elif montant > solde:
-        print("Erreur : solde insuffisant")
+        afficher_erreur("Erreur : solde insuffisant")
     elif montant > PLAFOND_RETRAIT:
-        print(f"Erreur : plafond de retrait dépassé ({PLAFOND_RETRAIT} € maximum)")
+        afficher_erreur(f"Erreur : plafond de retrait dépassé ({PLAFOND_RETRAIT} € maximum)")
     else:
         solde = solde - montant
     return solde
@@ -99,7 +108,7 @@ def distribuer_billets(billets, coupures, stock):
     for i in range(len(coupures)):
         stock[i] = stock[i] - billets[i]
         if billets[i] > 0:
-            print(f"{billets[i]} x {coupures[i]} €")
+            print(f"    {billets[i]} x {coupures[i]} €")
 
 
 def effectuer_retrait(solde, montant, coupures, stock):
@@ -111,7 +120,7 @@ def effectuer_retrait(solde, montant, coupures, stock):
     if len(billets) == 0:             # le glouton a pu rater une solution : on les teste toutes
         billets = rendre_billets_minimum(montant, coupures, stock)
     if len(billets) == 0:
-        print("Retrait impossible : pas assez de billets dans le distributeur")
+        afficher_erreur("Retrait impossible : pas assez de billets dans le distributeur")
         return solde
     distribuer_billets(billets, coupures, stock)
     return nouveau_solde
@@ -126,7 +135,7 @@ def traiter_operation(choix, solde, historique, coupures, stock):
         nouveau_solde = effectuer_retrait(solde, montant, coupures, stock)
     if nouveau_solde != solde:        # opération acceptée
         historique.append(nouveau_solde - solde)   # + pour un dépôt, - pour un retrait
-    print(f"Solde : {nouveau_solde:.2f} €")
+    afficher_solde(nouveau_solde)
     return nouveau_solde
 
 
@@ -188,60 +197,97 @@ def tri_bulles(liste):
 
 # --- Affichages ---
 
+def colorer(texte, couleur):
+    """Renvoie le texte entouré des codes de couleur."""
+    if COULEURS:
+        return couleur + texte + NORMAL
+    return texte
+
+
+def afficher_erreur(message):
+    print(colorer(f"  ✗ {message}", ROUGE))
+
+
+def afficher_succes(message):
+    print(colorer(f"  ✓ {message}", VERT))
+
+
+def afficher_solde(solde):
+    print(colorer(f"  Solde : {solde:.2f} €", GRAS))
+
+
+def afficher_cadre(lignes):
+    """Affiche une liste de textes dans un cadre."""
+    print()
+    print(colorer("╭" + "─" * LARGEUR + "╮", BLEU))
+    for ligne in lignes:
+        # ljust() complète avec des espaces pour aligner le bord droit
+        print(colorer("│", BLEU) + ligne.ljust(LARGEUR) + colorer("│", BLEU))
+    print(colorer("╰" + "─" * LARGEUR + "╯", BLEU))
+
+
 def afficher_titre():
-    print("=" * 40)
-    print("PYBANK".center(40))
-    print("Distributeur de billets".center(40))
-    print("=" * 40)
+    afficher_cadre(["P Y B A N K".center(LARGEUR), "Distributeur de billets".center(LARGEUR)])
 
 
 def afficher_menu():
-    print()
-    print("1. Solde          2. Dépôt        3. Retrait           4. Historique")
-    print("5. Statistiques   6. Rechercher   7. Historique trié   0. Quitter")
+    afficher_cadre([
+        "  1. Solde            5. Statistiques",
+        "  2. Dépôt            6. Rechercher",
+        "  3. Retrait          7. Historique trié",
+        "  4. Historique       0. Quitter",
+    ])
+
+
+def afficher_montant(debut, montant):
+    """Affiche une opération : dépôt en vert, retrait en rouge."""
+    couleur = VERT
+    if montant < 0:
+        couleur = ROUGE
+    print(debut + colorer(f"{montant:>+6} €", couleur))
+
+
+def afficher_operations(liste):
+    if len(liste) == 0:
+        print("  Aucune opération")
+    for i in range(len(liste)):
+        afficher_montant(f"  {i + 1:>2}. ", liste[i])
 
 
 def afficher_recherche(historique):
     montant = saisir_montant()
     positions = rechercher(historique, montant)
     if len(positions) == 0:
-        print(f"Aucune opération de {montant} €")
+        print(f"  Aucune opération de {montant} €")
     for position in positions:
-        print(f"Trouvé en position {position} : {historique[position - 1]:+} €")
-
-
-def afficher_operations(liste):
-    if len(liste) == 0:
-        print("Aucune opération")
-    for i in range(len(liste)):
-        print(f"{i + 1}. {liste[i]:+} €")
+        afficher_montant(f"  Trouvé en position {position} : ", historique[position - 1])
 
 
 def afficher_statistiques(historique):
     if len(historique) == 0:
-        print("Aucune opération")
+        print("  Aucune opération")
         return
 
-    print(f"Total : {somme(historique):+} €")
+    print(f"  Total                : {somme(historique):+} €")
     if maximum(historique) > 0:
-        print(f"Plus gros dépôt : {maximum(historique)} €")
+        print(f"  Plus gros dépôt      : {maximum(historique)} €")
     else:
-        print("Plus gros dépôt : aucun")
+        print("  Plus gros dépôt      : aucun")
 
     retraits = []
     for op in historique:
         if op < 0:
             retraits.append(op)
     if len(retraits) > 0:             # évite la division par zéro
-        print(f"Plus gros retrait : {-minimum(retraits)} €")
-        print(f"Nombre de retraits : {len(retraits)}")
-        print(f"Montant moyen retiré : {-somme(retraits) / len(retraits):.2f} €")
+        print(f"  Plus gros retrait    : {-minimum(retraits)} €")
+        print(f"  Nombre de retraits   : {len(retraits)}")
+        print(f"  Montant moyen retiré : {-somme(retraits) / len(retraits):.2f} €")
     else:
-        print("Plus gros retrait : aucun")
+        print("  Plus gros retrait    : aucun")
 
-    print("3 dernières opérations :")
+    print("  3 dernières opérations :")
     for op in historique[-3:]:
-        print(f"  {op:+} €")
+        afficher_montant("    ", op)
 
 
 # --- Tests de chaque fonction seule ---
@@ -271,15 +317,15 @@ def main():
     stock = [2, 5, 20]
     afficher_titre()
     if not verifier_pin(CODE_PIN):
-        print("Carte bloquée")
+        afficher_erreur("Carte bloquée")
         return
-    print("Bienvenue")
+    afficher_succes("Bienvenue")
     choix = ""
     while choix != "0":
         afficher_menu()
-        choix = input("Choix : ")
+        choix = input("  Choix : ")
         if choix == "1":
-            print(f"Solde : {solde:.2f} €")
+            afficher_solde(solde)
         elif choix == "2" or choix == "3":
             solde = traiter_operation(choix, solde, historique, coupures, stock)
         elif choix == "4":
@@ -291,8 +337,8 @@ def main():
         elif choix == "7":
             afficher_operations(tri_bulles(historique))
         elif choix != "0":
-            print("Choix invalide")
-    print("Au revoir")
+            afficher_erreur("Choix invalide")
+    afficher_succes("Au revoir")
 
 
 # tester_fonctions()   # enlever le premier # pour lancer les tests avant le menu
