@@ -112,3 +112,59 @@ Avant le menu, et le menu va dans le `if code_ok:`. Si la carte est bloquée, le
 Non, car ces montants sont de toute façon interdits : un montant doit être positif et entier.
 
 **Exemple W3Schools adapté** : la boucle `i = 1 / while i < 6: / i += 1` (While Loops) devient le compteur d'essais, avec une deuxième condition. La page sur `isdigit()` montre aussi que `"²"` est accepté, alors que `int("²")` plante. J'ai donc ajouté `isascii()`, qui n'accepte que les caractères simples.
+
+## Étape 4 — Rendu des billets
+
+### Partie A — L'algorithme glouton
+
+**1. 180 € à la main**
+Je prends le plus possible de billets de 50 € : 3, soit 150 €. Il reste 30 €. Je prends le plus possible de billets de 20 € : 1. Il reste 10 €. Je prends 1 billet de 10 €. Il reste 0 €. Total : 5 billets.
+
+**2. `180 // 50` et `180 % 50`**
+- `180 // 50 = 3` : le nombre de billets de 50 € à donner.
+- `180 % 50 = 30` : ce qu'il reste à distribuer ensuite.
+
+**3. Pourquoi du plus grand au plus petit ?**
+Un grand billet remplace plusieurs petits, donc on en donne moins. Dans l'autre sens, les billets de 10 € suffiraient à tout payer : 180 € donneraient 18 billets au lieu de 5.
+
+**4. Pseudo-code et trace pour 270 €**
+
+```
+reste = montant
+POUR chaque billet, du plus grand au plus petit
+    nombre = reste // billet
+    reste = reste % billet
+    SI nombre > 0 ALORS afficher nombre x billet
+```
+
+| `billet` | `nombre` | `reste` |
+|---|---|---|
+| départ | — | 270 |
+| 50 | 5 | 20 |
+| 20 | 1 | 0 |
+| 10 | 0 | 0 |
+
+**5. Billets de 50, 30 et 20 € pour un retrait de 60 €**
+Ma méthode prend 1 × 50 €, il reste 10 €, et aucun billet ne convient : elle ne trouve **pas** de solution. Pourtant 2 × 30 € fonctionne, et c'est la meilleure (3 × 20 € marche aussi, mais avec un billet de plus).
+
+Conclusion : un algorithme glouton fait le meilleur choix à chaque instant et ne revient jamais en arrière. Il est rapide, mais il ne donne pas toujours la meilleure solution, ni même une solution. Avec 50, 20 et 10 € et un stock illimité, il fonctionne bien.
+
+### Partie B — Le stock de billets
+
+**6. Relier une coupure à son stock**
+Par leur position : `stock[i]` est le nombre de billets de valeur `coupures[i]`. `for billet in coupures` donne seulement la valeur du billet, pas sa position. `for i in range(len(coupures))` donne l'index `i`, qui permet de lire les deux listes.
+
+**7. Il faut 3 billets de 50 € mais il n'en reste que 2**
+L'algorithme en donne 2 et continue avec les coupures plus petites :
+
+```python
+if nombre > stock[i]:
+    nombre = stock[i]
+```
+
+Le reste se calcule alors avec `reste - nombre * coupures[i]`. Le modulo serait faux, car il suppose qu'on a donné tous les billets demandés.
+
+**8. Comment savoir que le retrait est impossible ?**
+Si `reste` n'est pas égal à 0 à la fin. Dans ce cas, il ne faut **pas** toucher au stock, puisqu'aucun billet ne sort. Je note donc d'abord les billets dans une liste, et je mets le stock à jour seulement si `reste == 0`.
+
+**Exemple W3Schools adapté** : `for i in range(len(thislist)): print(thislist[i])` (Loop Lists) parcourt une seule liste. Ici, le même index parcourt deux listes en parallèle.
