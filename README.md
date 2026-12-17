@@ -2,7 +2,7 @@
 
 - **Nom** : GUEYE
 - **Prénom** : Baye Lamine
-- **Classe** : BTSCO 2
+- **Classe** : BTS SIO 2e année (Services informatiques aux organisations)
 
 PyBank simule un distributeur de billets dans la console. Il n'utilise que les bases de Python : variables, conditions, boucles, listes et fonctions.
 
