@@ -19,6 +19,10 @@ NORMAL = "\033[0m"
 
 def verifier_pin(code_attendu):
     """Renvoie True si le bon code est tapé en 3 essais maximum, sinon False."""
+    print()
+    print("  Pour accéder à votre compte, entrez votre code PIN.")
+    print(f"  Vous avez {ESSAIS_MAX} essais maximum.")
+    print()
     essais = 0
     code_ok = False
     while essais < ESSAIS_MAX and not code_ok:
