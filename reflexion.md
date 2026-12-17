@@ -192,3 +192,41 @@ Le programme affiche « Aucune opération ». Sans cette vérification, `histori
 Avec une tranche : `historique[-3:]`. S'il y a moins de 3 opérations, Python les renvoie toutes, sans erreur.
 
 **Exemple W3Schools adapté** : `thislist.append("orange")` (Add List Items) devient `historique.append(-montant)`, et seulement si l'opération est acceptée.
+
+## Étape 6 — Découper en fonctions
+
+**1. Les blocs repérés**
+
+| Bloc | Fonction | Paramètres | Renvoie |
+|---|---|---|---|
+| boucle du PIN | `verifier_pin` | le bon code | `True` ou `False` |
+| saisie répétée | `saisir_montant` | aucun | un `int` |
+| règles du dépôt | `deposer` | solde, montant | le nouveau solde |
+| règles du retrait | `retirer` | solde, montant | le nouveau solde |
+| calcul des billets | `rendre_billets` | montant, coupures, stock | une liste, vide si impossible |
+| accumulateur | `somme` | une liste | un nombre |
+| plus grand, plus petit | `maximum`, `minimum` | une liste non vide | un nombre |
+| affichage du menu | `afficher_menu` | aucun | rien |
+
+J'ai ajouté quelques fonctions pour que `main()` reste sous 30 lignes : `distribuer_billets`, `effectuer_retrait`, `traiter_operation`, `afficher_operations` et `afficher_statistiques`.
+
+**2. `print` ou `return` ?**
+`print` montre une valeur à l'écran, `return` la donne au programme, qui peut la réutiliser. Si `somme()` affichait le total sans le renvoyer, elle renverrait `None`, et `somme(retraits) / len(retraits)` planterait. Chaque calcul de moyenne afficherait aussi un nombre inutile à l'écran.
+
+**3. Variable créée dans une fonction**
+
+```python
+def test():
+    x = 10
+test()
+print(x)   # NameError: name 'x' is not defined
+```
+
+La **portée** de `x` est limitée à la fonction : la variable existe pendant l'appel, puis disparaît. Pour récupérer sa valeur, il faut un `return`.
+
+**4. Pourquoi `retirer` renvoie-t-elle le nouveau solde ?**
+Le `solde` de la fonction est une variable locale : la modifier ne change pas celui de `main()`. Avec `solde = retirer(solde, 50)`, on voit clairement où le solde change. La fonction se teste aussi toute seule : `retirer(100, 50)` doit donner `50`.
+
+Les listes se comportent autrement : `stock[i] = ...` et `historique.append(...)` modifient la liste d'origine, même depuis une fonction. C'est pourquoi `rendre_billets` ne touche pas au stock, et qu'une fonction séparée s'en charge.
+
+**Exemple W3Schools adapté** : `fahrenheit_to_celsius(fahrenheit)` (Functions) calcule et renvoie sans rien afficher. J'ai suivi ce modèle pour `somme`, `maximum` et `minimum`. La page Scope montre aussi `global` ; je ne l'utilise pas, car les paramètres et `return` sont plus clairs.
