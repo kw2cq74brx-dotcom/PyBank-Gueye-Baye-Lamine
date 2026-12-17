@@ -188,6 +188,13 @@ def tri_bulles(liste):
 
 # --- Affichages ---
 
+def afficher_titre():
+    print("=" * 40)
+    print("PYBANK".center(40))
+    print("Distributeur de billets".center(40))
+    print("=" * 40)
+
+
 def afficher_menu():
     print()
     print("1. Solde          2. Dépôt        3. Retrait           4. Historique")
@@ -262,6 +269,7 @@ def main():
     historique = []
     coupures = [50, 20, 10]
     stock = [2, 5, 20]
+    afficher_titre()
     if not verifier_pin(CODE_PIN):
         print("Carte bloquée")
         return
