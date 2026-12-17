@@ -1,7 +1,7 @@
 # PyBank — Distributeur de billets en Python
 
-- **Nom** : À COMPLÉTER
-- **Prénom** : À COMPLÉTER
+- **Nom** : GUEYE
+- **Prénom** : Baye Lamine
 - **Classe** : À COMPLÉTER
 
 PyBank simule un distributeur de billets dans la console. Il n'utilise que les bases de Python : variables, conditions, boucles, listes et fonctions.
