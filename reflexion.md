@@ -274,3 +274,20 @@ L'historique est dans l'ordre des opérations. Le trier directement ferait perdr
 Un drapeau `echange` repasse à `False` au début de chaque passage. S'il est toujours à `False` à la fin, la liste est triée et on s'arrête. Sur une liste déjà triée, on fait 1 passage au lieu de `n - 1` : on en économise `n - 2`, soit 2 pour une liste de 4 éléments.
 
 **Exemple W3Schools adapté** : `mylist = thislist.copy()` (Copy Lists) protège l'historique d'origine avant le tri, et les boucles imbriquées (For Loops) servent à comparer les voisins.
+
+## Rendu du projet sur Git
+
+**1. Pourquoi un commit par étape ?**
+On peut revenir à une version qui marchait si une étape casse le programme. L'historique montre au formateur la progression du projet et ce que chaque étape a changé.
+
+**2. Qu'est-ce qu'un bon message de commit ?**
+Un message qui dit ce qui a été fait, sans avoir à ouvrir les fichiers. `modif` n'apprend rien. `Étape 4 : rendu des billets avec stock` donne l'étape et le contenu.
+
+**3. Pourquoi ne pas mettre `__pycache__/` dans le dépôt ?**
+Python crée ce dossier automatiquement et peut le recréer à tout moment. Il dépend de la version de Python et encombre l'historique. Le fichier `.gitignore` l'exclut.
+
+## Bonus — Rendu avec le minimum de billets
+
+La question 5 de l'étape 4 montre que le glouton peut échouer. `rendre_billets_minimum` utilise trois boucles imbriquées pour tester toutes les combinaisons possibles avec le stock, et garde celle qui a le moins de billets. Pour 60 € en billets de 50, 30 et 20 €, elle trouve bien 2 × 30 €.
+
+Elle sert aussi avec les billets normaux. S'il reste 1 billet de 50 €, 3 de 20 € et aucun de 10 €, un retrait de 60 € échoue avec le glouton (50 €, puis il manque 10 €), alors que 3 × 20 € est possible. Dans `pybank.py`, le programme essaie donc le glouton, qui est rapide, puis toutes les combinaisons si le glouton échoue.
