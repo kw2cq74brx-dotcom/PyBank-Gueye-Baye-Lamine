@@ -230,3 +230,47 @@ Le `solde` de la fonction est une variable locale : la modifier ne change pas ce
 Les listes se comportent autrement : `stock[i] = ...` et `historique.append(...)` modifient la liste d'origine, même depuis une fonction. C'est pourquoi `rendre_billets` ne touche pas au stock, et qu'une fonction séparée s'en charge.
 
 **Exemple W3Schools adapté** : `fahrenheit_to_celsius(fahrenheit)` (Functions) calcule et renvoie sans rien afficher. J'ai suivi ce modèle pour `somme`, `maximum` et `minimum`. La page Scope montre aussi `global` ; je ne l'utilise pas, car les paramètres et `return` sont plus clairs.
+
+## Étape 7 — Recherche, tri et démo
+
+### Partie A — Recherche séquentielle
+
+**1. Combien de comparaisons pour n éléments ?**
+Au pire `n` : le montant est en dernière position ou absent. Au mieux `1` : il est en première position.
+
+**2. Faut-il continuer après avoir trouvé ?**
+Non, si on veut seulement savoir si le montant existe. Deux façons de s'arrêter :
+- `break` dans un `for` : court et facile à lire ;
+- un drapeau `trouve` dans un `while i < len(liste) and not trouve` : la condition d'arrêt est visible tout de suite, mais il faut gérer `i` soi-même.
+
+**3. Afficher toutes les positions**
+On ne s'arrête pas : on parcourt toute la liste et on ajoute chaque position trouvée dans une liste `positions`. C'est le choix de mon programme. Il fait donc toujours le tour complet des `n` éléments. Si `positions` est vide à la fin, le montant est absent.
+
+La saisie est toujours positive : le programme cherche donc le montant en dépôt (`50`) et en retrait (`-50`).
+
+### Partie B — Tri à bulles
+
+**4. Tri à la main de 5, 1, 4, 2**
+
+| Passage | Échanges | Résultat |
+|---|---|---|
+| 1 | 5↔1, 5↔4, 5↔2 | 1, 4, 2, 5 |
+| 2 | 4↔2 | 1, 2, 4, 5 |
+| 3 | aucun | 1, 2, 4, 5 |
+
+**5. Échanger deux variables**
+`a, b = b, a`. Sans cette écriture, il faut une variable temporaire : `temp = a`, `a = b`, `b = temp`. Écrire seulement `a = b` puis `b = a` ferait perdre la valeur de `a`.
+
+**6. Où est le plus grand après un passage ?**
+À la fin de la liste : il gagne toutes ses comparaisons et avance à chaque échange. Il faut au maximum `n - 1` passages : quand `n - 1` éléments sont bien placés, le dernier l'est aussi.
+
+**7. Pourquoi s'arrêter une case plus tôt ?**
+Parce que la dernière case contient déjà le bon élément. Après `i` passages, les `i` dernières cases sont triées, d'où `range(n - 1 - i)`.
+
+**8. Pourquoi trier une copie ?**
+L'historique est dans l'ordre des opérations. Le trier directement ferait perdre cet ordre, et « les 3 dernières opérations » n'aurait plus de sens. Attention : `tab = liste` ne crée pas de copie, les deux noms désignent la même liste. Il faut `liste.copy()`.
+
+**Bonus : arrêt anticipé**
+Un drapeau `echange` repasse à `False` au début de chaque passage. S'il est toujours à `False` à la fin, la liste est triée et on s'arrête. Sur une liste déjà triée, on fait 1 passage au lieu de `n - 1` : on en économise `n - 2`, soit 2 pour une liste de 4 éléments.
+
+**Exemple W3Schools adapté** : `mylist = thislist.copy()` (Copy Lists) protège l'historique d'origine avant le tri, et les boucles imbriquées (For Loops) servent à comparer les voisins.
