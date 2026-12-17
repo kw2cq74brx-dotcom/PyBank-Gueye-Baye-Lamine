@@ -168,3 +168,27 @@ Le reste se calcule alors avec `reste - nombre * coupures[i]`. Le modulo serait 
 Si `reste` n'est pas égal à 0 à la fin. Dans ce cas, il ne faut **pas** toucher au stock, puisqu'aucun billet ne sort. Je note donc d'abord les billets dans une liste, et je mets le stock à jour seulement si `reste == 0`.
 
 **Exemple W3Schools adapté** : `for i in range(len(thislist)): print(thislist[i])` (Loop Lists) parcourt une seule liste. Ici, le même index parcourt deux listes en parallèle.
+
+## Étape 5 — Historique et statistiques
+
+**1. Pourquoi stocker les retraits en négatif ?**
+Le signe indique le type d'opération, donc une seule liste suffit. La variation du solde devient une simple addition de tous les nombres : `200 - 50 - 100 + 300 - 20 = +330`.
+
+**2. Somme sans `sum()`**
+Il faut une variable `total`, créée avant la boucle avec la valeur `0`, car ajouter 0 ne change rien au résultat. C'est l'accumulateur : à chaque tour, `total = total + op`.
+
+**3. Maximum sans `max()`**
+Avec `0`, la liste `[-10, -40]` donnerait un maximum de `0`, un nombre qui n'est même pas dans la liste. La valeur toujours correcte est le **premier élément**, `historique[0]` : il fait partie de la liste, et la boucle le remplace si elle trouve plus grand.
+
+Si le maximum est négatif, il n'y a eu aucun dépôt : le programme affiche « aucun ».
+
+**4. Compter les retraits et calculer la moyenne**
+Un compteur augmente de 1 uniquement si `op < 0`. Un accumulateur additionne les montants retirés. La moyenne est le total retiré divisé par le nombre de retraits : `170 / 3 = 56.67`.
+
+**5. Et si l'historique est vide ?**
+Le programme affiche « Aucune opération ». Sans cette vérification, `historique[0]` planterait (`IndexError`). La division de la moyenne planterait aussi (`ZeroDivisionError`). Cette dernière erreur peut arriver même avec un historique rempli, s'il ne contient que des dépôts : je la teste donc à part.
+
+**6. Les 3 dernières opérations**
+Avec une tranche : `historique[-3:]`. S'il y a moins de 3 opérations, Python les renvoie toutes, sans erreur.
+
+**Exemple W3Schools adapté** : `thislist.append("orange")` (Add List Items) devient `historique.append(-montant)`, et seulement si l'opération est acceptée.
